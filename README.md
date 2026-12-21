@@ -1,40 +1,107 @@
-# Orbit 智能体工作台
+# Orbit · 中文多智能体工作台
 
-Orbit 是基于 AgentScope 2.0.13 的 Windows 单人工作台，内置中文角色、任务编排、文档读取与交付功能。前端使用 React 和 TypeScript，服务端使用 FastAPI、SQLite 和 SSE。
+Orbit 是一款在 Windows 上运行的中文 AI 工作台。你可以让一个 AI 助手核对表格，也可以让研究员查资料、工程师拟方案、审核员检查结果。**只需提交一次任务**，就能查看每一步的成果，最后下载 **Word、Excel 或 Markdown** 文件。
 
-## 启动
+[下载 Windows 源码包](https://github.com/Knao051213/orbit-ai-workbench/archive/refs/heads/main.zip) · [快速开始](#快速开始) · [查看实际任务](docs/images/task.png) · [开发与使用指南](docs/Orbit-开发步骤与使用说明.md)
 
-在 Windows 电脑安装 Python 3.12，双击「启动 Orbit.cmd」。启动器优先使用 uv，也支持 Python 自带的 venv 和 pip。首次解压运行需要联网安装依赖，前端已构建。服务仅监听 [127.0.0.1:18645](http://127.0.0.1:18645)。再次双击可打开已运行的工作台。
+## Orbit 能帮你做什么？
 
-独立解压版首次使用时，打开「模型设置」，选择 DeepSeek，填写自己的 API Key，模型 ID 使用 `deepseek-flash`，测试连接并保存。其他服务使用 OpenAI Chat Completions 兼容接口，模型需要支持流式输出，访问 GitHub 文件时还需支持工具调用。可编辑接口地址和模型 ID。
+| 你想做的事 | 交给 Orbit 的材料 | 可以得到的结果 |
+| --- | --- | --- |
+| 评估一个开源项目，找出从哪里改起 | 公开 GitHub 仓库链接和改造目标 | 标明代码路径、改造步骤和验收方法的开发方案 |
+| 核对销售数据 | CSV 或 Excel 明细表 | 金额合计、趋势说明和需要复核的异常记录 |
+| 整理会议纪要 | 粘贴的会议记录或文字版文档 | 已定事项、待办清单、负责人和截止日期 |
+| 撰写产品方案 | 一段产品想法和目标用户描述 | 使用场景、首版功能清单和验收标准 |
 
-点击「新建任务」输入目标，按 Ctrl + Enter 提交。默认由项目经理规划，再由成员依次处理。点击「自动协作」可按顺序指定 1 至 5 人。勾选「先确认计划」后，规划完毕会等待确认。最后一位成员负责交付。任务可停止和重试，点击「继续完善」可将成品带入新任务。
+![Orbit 工作台，输入框下方有四个任务模板和五个可选的 AI 角色](docs/images/workbench.png)
 
-## 数据与能力范围
+## 多个 AI 怎样合作？
 
-- 「分析开源项目」读取任务中第一个完整的公开 GitHub 仓库链接、README 摘录及根目录。首位执行者和研发工程师可各读取至多 3 个文件或目录，每次最多取 4500 字符。访问受 GitHub 匿名 API 配额限制。
-- 每次可附加一个 5 MB 以内的 TXT、MD、CSV、XLSX、DOCX 或文字版 PDF。提取后的内容上限为 3 万字符，PDF 最多 80 页，表格最多 2500 条数据和 100 列。Excel 读取保存过的公式值。Word 和 Markdown 下载为最终成果，Excel 包括执行记录和成果中的表格。
-- 任务要求、角色指令、附件文本、工作草稿和所需仓库资料会发往所选模型服务。多角色分工和工具使用会产生多次请求。「用量统计」按保留的任务记录汇总模型返回的 tokens。
-- API Key 按接口地址绑定，使用 Windows DPAPI 由当前账户加密。前端仅收到已保存的地址列表。可通过「模型设置」替换或清除密钥。SQLite 还保存任务文本、角色和结果。已配置的工作区使用同级 work 文件夹中的 orbit-data，独立解压版使用项目内的 .local。请保管好数据文件。
-- 当前版本提供只读仓库查询和附件处理，不执行仓库代码。服务进程退出时，运行中的任务在重启后可重试，等待确认的计划保留。
+以「为 [AgentScope](https://github.com/agentscope-ai/agentscope) 设计一份中文工作台改造方案」为例。输入仓库链接和目标，选择 **自动协作**，AI 项目经理会拟定分工。下面是一次实际运行的过程。
+
+1. **情报研究员** 阅读 README 和示例目录，找出项目已有的功能和可复用的示例。
+2. **研发工程师** 接着核对源码路径，列出要改哪些文件、按什么顺序改。
+3. **质量审核员** 检查前两步的结论，把改动位置、最小改动和验收方法整理成一张表。
+
+在任务详情中，点击「查看阶段成果」可以核对中间步骤，点击「已读取」的文件链接可以回到 GitHub 查证。想把方案改成开发排期，点击「继续完善」，就能带着已有成果开始下一轮。
+
+<details>
+<summary>查看这次任务的执行记录、读取过的目录和最终方案</summary>
+
+![真实任务详情，三个角色依次分析 AgentScope 仓库并输出改造方案](docs/images/task.png)
+
+</details>
+
+### 你可以控制哪些环节？
+
+- **分配角色**　点击「自动协作」，按顺序指定 1 至 5 个角色，最后一位负责交付。简单任务可以直接交给一位助手。
+- **确认和跟踪任务**　勾选「先确认计划」，看过分工再执行。在「任务中心」可以搜索历史任务、查看实时进度、停止任务，或重新执行失败的任务。
+- **复用自己的要求**　在「智能体」里创建专用角色，例如「周报编辑」，把固定栏目、语气和字数要求保存在角色指令里。
+
+## 快速开始
+
+需要 **Windows、Python 3.12** 和一个可用的模型服务。仓库已包含构建好的前端，日常使用无需安装 Node.js。
+
+1. **启动工作台。** 在 GitHub 点击 **Code → Download ZIP**，解压后双击 `启动 Orbit.cmd`。首次启动会联网安装依赖，随后自动打开 [本机工作台](http://127.0.0.1:18645/)。
+2. **连接模型。** 打开左下角「模型设置」。使用 DeepSeek 时，填写自己的 API Key，核对模型 ID（项目预设为 `deepseek-flash`），依次点击「测试连接」和「保存设置」。
+3. **提交任务。** 把下面的例子粘贴到工作台，勾选「先确认计划」，按 `Ctrl + Enter` 提交。看过分工后点击「确认执行」。
+
+### 试一试，把会议记录变成待办清单
+
+不用准备附件，直接复制下面这段话就能试。
+
+```text
+请从会议记录中提取已确定的决策，再用表格列出待办、负责人和截止日期。
+原文没有提到的信息写“待确认”，不要猜测。
+
+会议记录：第一版只做网页端。小林周三前交首页原型，小周周五前完成接口联调。
+上线前还要补一份使用说明，负责人和时间下次再定。
+```
+
+可以用下面的结果核对 AI 是否漏掉了任务，或擅自补全了信息。
+
+**决策**　第一版只做网页端。
+
+| 待办 | 负责人 | 截止日期 |
+| --- | --- | --- |
+| 提交首页原型 | 小林 | 周三前 |
+| 完成接口联调 | 小周 | 周五前 |
+| 补充使用说明 | 待确认 | 待确认 |
+
+在任务详情底部选 **Word** 可继续编辑纪要，选 **Excel** 可查看执行记录和成果中的表格，选 **Markdown** 可把原文放进项目文档。「文件库」里可以重新下载已完成的成果。
+
+## 使用前需要知道什么？
+
+- **模型与费用**　内置 DeepSeek、通义千问、OpenAI 和 Ollama 预设，也可填写兼容 OpenAI Chat Completions 的接口。模型需支持流式输出，按需读取仓库文件还需支持工具调用。自动规划也会调用模型，多人协作通常产生多次请求。可在「用量统计」查看保留任务的 token 用量。
+- **数据去向**　工作台只监听本机。使用云端模型时，任务要求、附件提取的文字、角色指令、阶段成果和相关仓库资料会发给所选服务商。请先移除敏感信息。API Key 按接口地址保存，由当前 Windows 账户加密。任务记录和附件文本保存在本地数据库中，请勿分享 `.local` 目录。
+- **附件限制**　每个任务可上传 1 个文件，最大 5 MB，支持 TXT、MD、CSV、XLSX、DOCX 和文字版 PDF。提取后最多 3 万字符，PDF 最多 80 页，每张表最多 2,500 行数据和 100 列。
+- **GitHub 读取范围**　只读取任务中第一个公开仓库链接对应的项目简介、README 摘录、根目录和少量指定文件。不会运行代码、修改仓库或提交改动。读取受 GitHub 匿名访问配额限制。
 
 ## 二次开发
 
-- `server/engine.py` 负责模型、计划、AgentScope Agent 和只读工具注册。
-- `server/documents.py` 处理导入和 Office 导出，`server/storage.py` 管理持久化。接口及任务状态管理位于 `server/app.py`。
-- `web/src` 为前端源码。使用 Node.js 22.12+ 或 24，在 web 目录执行 `npm ci` 和 `npm run build`。本地开发时先启动后端，再执行 `npm run dev`。
-- 在项目根目录运行 `py -3.12 launch.py --no-browser` 仅启动服务。后台进程编号记录在数据目录的 service.log 中。更改 Python 源码后，在任务管理器中按日志中的进程编号结束该工作台进程，再双击启动。
-- [AgentScope 项目](https://github.com/agentscope-ai/agentscope) · [DeepSeek 模型文档](https://api-docs.deepseek.com/quick_start/pricing/)
+Orbit 基于 [AgentScope](https://github.com/agentscope-ai/agentscope) 2.0.13 构建，后端使用 FastAPI 和 SQLite，前端使用 React 和 TypeScript。
 
-## 视觉资产
-
-使用内置 imagegen 生成。工作台插画位于 [orbit.png](web/src/orbit.png)，成员头像位于 [team.png](web/src/team.png)。
+| 想改什么 | 从哪里开始 |
+| --- | --- |
+| 首页任务模板和角色编辑器 | [main.tsx](web/src/main.tsx) · [Editors.tsx](web/src/Editors.tsx) |
+| 自动分工、角色交接和 GitHub 只读工具 | [engine.py](server/engine.py) |
+| 任务审批、停止、重试和实时进度 | [app.py](server/app.py) · [TaskDetail.tsx](web/src/TaskDetail.tsx) |
+| 附件解析、文件导出和本地存储 | [documents.py](server/documents.py) · [storage.py](server/storage.py) |
 
 <details>
-<summary>插画生成提示词</summary>
+<summary>在本地运行开发环境</summary>
 
-Create a single finished mascot illustration to embed in the header of a premium AI workbench. Wide horizontal 3:1 landscape composition, isolated on pure white. A very appealing, sculptural 3D designer toy robot astronaut flying toward the viewer and to the left, tilted in a playful wave, one little hand raised, rounded ivory spacesuit, oversize rounded rectangular glossy ink-black visor with two white pill shaped eye lights, vivid tangerine round headphone pods, short orange antenna and orange straps. It is floating on its own in space. To its right a small creamy apricot Saturn with thin bright orange ring, to its left at a distance a much smaller pale lilac moon, tiny detailed orange and black four-point star sparkles, and a single elegant thin looping dotted ink flight trail stretching across to the sides. The lively robot is central, represents 38 percent of total image width. Wide airy flatlay arrangement. Soft high-end studio lighting, fine matte textured ceramic, crisp highlights, charming and simple silhouettes readable small. No horizon, no floor, no words, no letters, no watermarks, no interface elements, no background tint, no drop shadow. All elements well inside frame.
+在项目根目录打开 PowerShell，先启动后端。修改前端需要 Node.js 22.12+ 或 24。
 
-Create a precise avatar sprite sheet for the robot's teammates in the same 3D toy rendering style as the reference. Wide 2:1 canvas pure white. Exactly 8 isolated and different cute round robot HEAD PORTRAITS, arranged in a perfectly even grid of 4 columns and 2 rows (each cell a perfect square). White space between the heads. Every head centered exactly in its equal square cell, fills about 80 percent of that cell width, at normalized x coordinates 0.125 0.375 0.625 0.875, y coordinates 0.25 and 0.75. No lines around the cells. Glossy black visor with two white LED eyes, distinctively colored smooth enamel helmet on each, friendly. First row from left to right: 1 sky-blue explorer robot with a little magnifying lens accessory above the brow, 2 jade mint-green data robot with slim green side ear pads and a single aerial tip, 3 lilac purple robot with tilted French artist beret, 4 apricot orange engineer robot in orange construction hard hat. Second row from left to right: 5 golden yellow robot with round glasses, 6 strawberry pink bot with cute cat ears, 7 dark navy robot with a headset mic, 8 white enamel robot with orange headset like the reference. Only heads. No shoulders. No background illustrations. No paths, no dotted lines, no text, no watermark, no frames, no rulers, all heads equal size. Designer toy, professional soft studio lighting, restrained and polished.
+```powershell
+py -3.12 launch.py --no-browser
+Set-Location .\web
+npm.cmd ci
+npm.cmd run dev
+```
+
+打开 Vite 输出的本地地址，开发服务器会将 `/api` 转发到本机的 18645 端口。完成修改后按 `Ctrl + C` 停止开发服务器，在 `web` 目录运行 `npm.cmd run build` 更新 `web/dist`。修改 Python 代码后需要重启后端。
 
 </details>
+
+[完整指南与故障排查](docs/Orbit-开发步骤与使用说明.md) · [工作台插画和头像](docs/visual-assets.md)

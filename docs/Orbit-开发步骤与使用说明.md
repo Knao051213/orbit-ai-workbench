@@ -2,11 +2,11 @@
 
 Orbit 是一个在 Windows 本机运行的单人工作台。你可以把任务交给一名或多名智能体，检查分工和阶段成果，再下载 Word、Excel 或 Markdown 文件。当前版本使用 AgentScope 2.0.13 和 DeepSeek Flash。
 
-## 先打开工作台
+## 第一次使用
 
-1. 打开 [本机工作台](http://127.0.0.1:18645/)。如果浏览器提示连接失败，进入 `outputs\Orbit`，双击 `启动 Orbit.cmd`。启动器会打开浏览器。
-2. 进入「任务中心」，打开「中文多智能体工作台改造入口分析」。这是交付测试时保存的真实任务。展开「查看阶段成果」，即可回看各成员的工作。
-3. 要试新任务，点击「新建任务」，输入目标，勾选「先确认计划」，按 `Ctrl + Enter` 提交。核对分工后点击「确认执行」。
+1. 按第 01 节启动工作台并连接模型。首次打开时任务列表为空，可以先试试 [首页的会议纪要示例](../README.md#快速开始)。
+2. 点击「新建任务」，输入目标，勾选「先确认计划」，按 `Ctrl + Enter` 提交。核对分工后点击「确认执行」。
+3. 在「任务中心」打开自己的任务，展开「查看阶段成果」回看每位成员的工作。也可以先看一份 [分析开源项目的完整任务截图](images/task.png)。
 
 ## 按需要查阅
 
@@ -16,7 +16,7 @@ Orbit 是一个在 Windows 本机运行的单人工作台。你可以把任务�
 
 ### 从源码包首次启动
 
-1. 在 Windows 上准备 Python 3.12，解压 `Orbit-source.zip`。打开包含 `launch.py` 的 `Orbit` 文件夹，在地址栏输入 `powershell` 并回车。
+1. 在 Windows 上准备 Python 3.12，从 [GitHub 下载源码包](https://github.com/Knao051213/orbit-ai-workbench/archive/refs/heads/main.zip) 并解压。在包含 `launch.py` 的文件夹内打开 PowerShell。
 2. 执行下面两行命令。第一行应显示 Python 3.12.x，第二行会启动后台服务。也可以直接双击「启动 Orbit.cmd」。
 
 ```powershell
@@ -208,7 +208,7 @@ Set-Location ..
 Invoke-RestMethod http://127.0.0.1:18645/api/health
 ```
 
-数据目录为与 `outputs` 同级的 `work\orbit-data`，独立解压版使用项目内的 `.local`。任务、角色和设置在 `orbit.db`，密钥按 Windows 账户加密。任务文本和附件内容保存在本机，执行时会发送给选定的模型服务。
+从 GitHub 下载或克隆项目后，启动器默认将数据放在项目内的 `.local`。任务、角色和设置在 `orbit.db`，密钥按 Windows 账户加密。任务文本和附件提取的文字保存在本机，执行时会发送给选定的模型服务。如果项目位于 `outputs` 下且同级的 `work\orbit-data` 中已有 Orbit 数据库，启动器会沿用该目录。
 
 **重启与备份。** 等任务结束后，从日志最后一条 `Started server process` 记录找到进程号，在任务管理器中核对命令行并结束对应服务。备份时复制整个数据目录。
 
