@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.local/
+.venv/
+.env*
+*.dpapi
+*.db*
+web/node_modules/
+*.log
